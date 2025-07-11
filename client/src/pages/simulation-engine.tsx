@@ -39,8 +39,8 @@ import { ResponsivePie } from "@nivo/pie";
 import { ResponsiveLine } from "@nivo/line";
 import { ResponsiveBar } from "@nivo/bar";
 
-// World map topology URL
-const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@3/countries-110m.json";
+// World map topology URL - using a more reliable CDN source
+const geoUrl = "https://raw.githubusercontent.com/deldersveld/topojson/master/world-countries.json";
 
 // Global sales data with territories
 const GLOBAL_TERRITORIES = [
@@ -721,12 +721,27 @@ export default function SimulationEngine() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="h-80 relative">
+                    <div className="h-80 relative bg-[#1a1a1a] rounded-lg overflow-hidden border border-[#C8C8C8]/10">
+                      {/* Map Loading/Error Fallback */}
+                      <div className="absolute inset-0 flex items-center justify-center text-[#C8C8C8] bg-[#1a1a1a]">
+                        <div className="text-center">
+                          <Globe size={32} className="mx-auto mb-2 opacity-50" />
+                          <p className="text-sm">Loading global map...</p>
+                        </div>
+                      </div>
+                      
                       <ComposableMap 
-                        projection="geoMercator"
+                        projection="geoNaturalEarth1"
                         projectionConfig={{
-                          scale: 120,
-                          center: [0, 20]
+                          scale: 140,
+                          center: [0, 0]
+                        }}
+                        style={{ 
+                          width: "100%", 
+                          height: "100%",
+                          position: "relative",
+                          zIndex: 10,
+                          background: "transparent"
                         }}
                       >
                         <Geographies geography={geoUrl}>
@@ -735,13 +750,26 @@ export default function SimulationEngine() {
                               <Geography
                                 key={geo.rsmKey}
                                 geography={geo}
-                                fill="#1a1a1a"
+                                fill="#2a2a2a"
                                 stroke="#C8C8C8"
-                                strokeWidth={0.5}
+                                strokeWidth={0.75}
                                 style={{
-                                  default: { outline: "none" },
-                                  hover: { outline: "none", fill: "#2a2a2a" },
-                                  pressed: { outline: "none" },
+                                  default: { 
+                                    outline: "none", 
+                                    fill: "#2a2a2a",
+                                    stroke: "#C8C8C8",
+                                    strokeWidth: 0.75
+                                  },
+                                  hover: { 
+                                    outline: "none", 
+                                    fill: "#3a3a3a",
+                                    stroke: "#C8C8C8",
+                                    strokeWidth: 1
+                                  },
+                                  pressed: { 
+                                    outline: "none",
+                                    fill: "#4a4a4a"
+                                  },
                                 }}
                               />
                             ))
@@ -750,14 +778,27 @@ export default function SimulationEngine() {
                         {GLOBAL_TERRITORIES.map((territory, index) => (
                           <Marker key={index} coordinates={[territory.lng, territory.lat]}>
                             <circle
-                              r={8 + (territory.sales / 500000)}
+                              r={10 + (territory.sales / 400000)}
                               fill={colorScale(territory.sales)}
-                              stroke="#fff"
-                              strokeWidth={1}
-                              style={{ cursor: "pointer" }}
+                              stroke="#ffffff"
+                              strokeWidth={2}
+                              style={{ cursor: "pointer", filter: "drop-shadow(0 0 6px rgba(255,255,255,0.4))" }}
                               onMouseEnter={() => handleTerritoryHover(territory)}
                               onMouseLeave={() => setSelectedTerritory(null)}
                             />
+                            <text
+                              textAnchor="middle"
+                              y={-18}
+                              fill="#ffffff"
+                              fontSize="10"
+                              fontWeight="bold"
+                              style={{ 
+                                textShadow: "1px 1px 1px rgba(0,0,0,0.8)",
+                                pointerEvents: "none"
+                              }}
+                            >
+                              {territory.name}
+                            </text>
                           </Marker>
                         ))}
                       </ComposableMap>
