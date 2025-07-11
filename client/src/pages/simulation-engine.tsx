@@ -24,7 +24,13 @@ import {
   MapPin,
   Settings,
   Zap,
-  RefreshCw
+  RefreshCw,
+  PieChart,
+  Megaphone,
+  Brain,
+  Trophy,
+  TrendingDown,
+  AlertCircle
 } from "lucide-react";
 import { Link } from "wouter";
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
@@ -90,6 +96,26 @@ export default function SimulationEngine() {
   const [simulationResults, setSimulationResults] = useState<any>(null);
   const [selectedTerritory, setSelectedTerritory] = useState<any>(null);
   const [isRunning, setIsRunning] = useState(false);
+  
+  // Market Share Optimization states
+  const [marketShareData, setMarketShareData] = useState<any>(null);
+  const [marketShareParams, setMarketShareParams] = useState({
+    territory: 'North America',
+    productCategory: 'Oncology',
+    targetGrowth: 15,
+    timeframe: '12 months',
+    competitivePosition: 'moderate'
+  });
+  
+  // Brand Promotion states
+  const [promotionStrategy, setPromotionStrategy] = useState<any>(null);
+  const [promotionParams, setPromotionParams] = useState({
+    productCategory: 'Oncology',
+    budget: 500000,
+    targetAudience: 'Oncologists',
+    objectives: ['Brand Awareness', 'Market Share'],
+    campaignType: 'digital'
+  });
 
   // Fetch existing simulations
   const { data: simulations, isLoading: simulationsLoading } = useQuery({
@@ -133,12 +159,72 @@ export default function SimulationEngine() {
     },
   });
 
+  // Market Share Analysis
+  const marketShareMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const response = await apiRequest("POST", "/api/market-share/analyze", params);
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      setMarketShareData(data);
+      toast({
+        title: "Market Analysis Complete",
+        description: "Market share opportunities identified successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Analysis Failed",
+        description: "Failed to analyze market share. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Brand Promotion Strategy
+  const promotionMutation = useMutation({
+    mutationFn: async (params: any) => {
+      const response = await apiRequest("POST", "/api/brand-promotion/strategy", params);
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      setPromotionStrategy(data);
+      toast({
+        title: "Strategy Generated",
+        description: "Brand promotion strategy created successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Strategy Failed",
+        description: "Failed to generate promotion strategy. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleRunSimulation = async () => {
     setIsRunning(true);
     try {
       await simulationMutation.mutateAsync(simulationParams);
     } finally {
       setIsRunning(false);
+    }
+  };
+
+  const handleMarketShareAnalysis = async () => {
+    try {
+      await marketShareMutation.mutateAsync(marketShareParams);
+    } catch (error) {
+      console.error('Market share analysis failed:', error);
+    }
+  };
+
+  const handlePromotionStrategy = async () => {
+    try {
+      await promotionMutation.mutateAsync(promotionParams);
+    } catch (error) {
+      console.error('Promotion strategy failed:', error);
     }
   };
 
@@ -420,7 +506,7 @@ export default function SimulationEngine() {
 
             {/* Charts Tabs */}
             <Tabs defaultValue="trends" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-white/5 border-[#C8C8C8]/20">
+              <TabsList className="grid w-full grid-cols-6 bg-white/5 border-[#C8C8C8]/20">
                 <TabsTrigger value="trends" className="text-[#C8C8C8] data-[state=active]:text-white">
                   Trends
                 </TabsTrigger>
@@ -432,6 +518,14 @@ export default function SimulationEngine() {
                 </TabsTrigger>
                 <TabsTrigger value="map" className="text-[#C8C8C8] data-[state=active]:text-white">
                   Global Map
+                </TabsTrigger>
+                <TabsTrigger value="market-share" className="text-[#C8C8C8] data-[state=active]:text-white">
+                  <PieChart className="mr-1" size={14} />
+                  Market Share
+                </TabsTrigger>
+                <TabsTrigger value="promotion" className="text-[#C8C8C8] data-[state=active]:text-white">
+                  <Megaphone className="mr-1" size={14} />
+                  Brand Promotion
                 </TabsTrigger>
               </TabsList>
               
@@ -712,6 +806,453 @@ export default function SimulationEngine() {
                     </div>
                   </CardContent>
                 </Card>
+              </TabsContent>
+              
+              {/* Market Share Optimization Tab */}
+              <TabsContent value="market-share">
+                <div className="space-y-6">
+                  {/* Market Share Parameters */}
+                  <Card className="bg-white/5 border-[#C8C8C8]/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <PieChart className="mr-2 text-[#9FE870]" size={20} />
+                        Market Share Optimization
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Territory</Label>
+                          <Select 
+                            value={marketShareParams.territory} 
+                            onValueChange={(value) => setMarketShareParams({...marketShareParams, territory: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              {GLOBAL_TERRITORIES.map(territory => (
+                                <SelectItem key={territory.name} value={territory.name}>
+                                  {territory.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Product Category</Label>
+                          <Select 
+                            value={marketShareParams.productCategory} 
+                            onValueChange={(value) => setMarketShareParams({...marketShareParams, productCategory: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              <SelectItem value="Oncology">Oncology</SelectItem>
+                              <SelectItem value="Cardiology">Cardiology</SelectItem>
+                              <SelectItem value="Neurology">Neurology</SelectItem>
+                              <SelectItem value="Immunology">Immunology</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">
+                            Target Growth: {marketShareParams.targetGrowth}%
+                          </Label>
+                          <Slider
+                            value={[marketShareParams.targetGrowth]}
+                            onValueChange={(value) => setMarketShareParams({...marketShareParams, targetGrowth: value[0]})}
+                            max={50}
+                            min={1}
+                            step={1}
+                            className="w-full"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Competitive Position</Label>
+                          <Select 
+                            value={marketShareParams.competitivePosition} 
+                            onValueChange={(value) => setMarketShareParams({...marketShareParams, competitivePosition: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              <SelectItem value="maintain">Maintain Position</SelectItem>
+                              <SelectItem value="moderate">Moderate Growth</SelectItem>
+                              <SelectItem value="aggressive">Aggressive Expansion</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        onClick={handleMarketShareAnalysis}
+                        disabled={marketShareMutation.isPending}
+                        className="w-full bg-[#9FE870] hover:bg-[#9FE870]/90 text-black"
+                      >
+                        {marketShareMutation.isPending ? (
+                          <>
+                            <LoadingSpinner className="mr-2" size="sm" />
+                            Analyzing Market...
+                          </>
+                        ) : (
+                          <>
+                            <Brain className="mr-2" size={16} />
+                            Analyze Market Opportunities
+                          </>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* Market Share Results */}
+                  {marketShareData && (
+                    <Card className="bg-white/5 border-[#C8C8C8]/20">
+                      <CardHeader>
+                        <CardTitle className="text-white flex items-center">
+                          <Trophy className="mr-2 text-[#FFEB69]" size={20} />
+                          Market Analysis Results
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Current Market Position */}
+                          <div className="space-y-4">
+                            <h4 className="text-white font-medium">Current Market Position</h4>
+                            <div className="bg-white/5 p-4 rounded-lg">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-[#C8C8C8]">Market Share</span>
+                                <span className="text-[#9FE870] font-bold">
+                                  {marketShareData.currentMarketShare.toFixed(1)}%
+                                </span>
+                              </div>
+                              <div className="w-full bg-white/10 rounded-full h-2">
+                                <div 
+                                  className="bg-[#9FE870] h-2 rounded-full" 
+                                  style={{ width: `${marketShareData.currentMarketShare}%` }}
+                                ></div>
+                              </div>
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <h5 className="text-white text-sm font-medium">Competitor Analysis</h5>
+                              {marketShareData.competitorAnalysis.map((competitor: any, index: number) => (
+                                <div key={index} className="flex items-center justify-between bg-white/5 p-2 rounded">
+                                  <span className="text-[#C8C8C8] text-sm">{competitor.name}</span>
+                                  <div className="flex items-center space-x-2">
+                                    <span className="text-white text-sm">
+                                      {competitor.marketShare.toFixed(1)}%
+                                    </span>
+                                    <span className={`text-xs px-2 py-1 rounded ${
+                                      competitor.trend === 'growing' ? 'bg-[#9FE870]/20 text-[#9FE870]' :
+                                      competitor.trend === 'declining' ? 'bg-[#FF4F59]/20 text-[#FF4F59]' :
+                                      'bg-[#FFEB69]/20 text-[#FFEB69]'
+                                    }`}>
+                                      {competitor.trend}
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Growth Opportunities */}
+                          <div className="space-y-4">
+                            <h4 className="text-white font-medium">Growth Opportunities</h4>
+                            {marketShareData.growthOpportunities.map((opportunity: any, index: number) => (
+                              <div key={index} className="bg-white/5 p-4 rounded-lg">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-white font-medium">{opportunity.segment}</span>
+                                  <span className={`text-xs px-2 py-1 rounded ${
+                                    opportunity.difficulty === 'low' ? 'bg-[#9FE870]/20 text-[#9FE870]' :
+                                    opportunity.difficulty === 'high' ? 'bg-[#FF4F59]/20 text-[#FF4F59]' :
+                                    'bg-[#FFEB69]/20 text-[#FFEB69]'
+                                  }`}>
+                                    {opportunity.difficulty}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[#C8C8C8] text-sm">Potential Revenue</span>
+                                  <span className="text-[#9FE870] font-bold">
+                                    ${opportunity.potential.toLocaleString()}
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                            
+                            <div className="bg-[#9FE870]/10 border border-[#9FE870]/20 p-4 rounded-lg">
+                              <h5 className="text-[#9FE870] font-medium mb-2">AI Recommendations</h5>
+                              <ul className="space-y-1 text-sm">
+                                {marketShareData.predictiveAnalytics.recommendedActions.map((action: string, index: number) => (
+                                  <li key={index} className="text-[#C8C8C8] flex items-start">
+                                    <span className="text-[#9FE870] mr-2">•</span>
+                                    {action}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+              
+              {/* Brand Promotion Tab */}
+              <TabsContent value="promotion">
+                <div className="space-y-6">
+                  {/* Brand Promotion Parameters */}
+                  <Card className="bg-white/5 border-[#C8C8C8]/20">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center">
+                        <Megaphone className="mr-2 text-[#FFEB69]" size={20} />
+                        Brand Promotion Strategy
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Product Category</Label>
+                          <Select 
+                            value={promotionParams.productCategory} 
+                            onValueChange={(value) => setPromotionParams({...promotionParams, productCategory: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              <SelectItem value="Oncology">Oncology</SelectItem>
+                              <SelectItem value="Cardiology">Cardiology</SelectItem>
+                              <SelectItem value="Neurology">Neurology</SelectItem>
+                              <SelectItem value="Immunology">Immunology</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">
+                            Budget: ${promotionParams.budget.toLocaleString()}
+                          </Label>
+                          <Slider
+                            value={[promotionParams.budget]}
+                            onValueChange={(value) => setPromotionParams({...promotionParams, budget: value[0]})}
+                            max={2000000}
+                            min={50000}
+                            step={25000}
+                            className="w-full"
+                          />
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Target Audience</Label>
+                          <Select 
+                            value={promotionParams.targetAudience} 
+                            onValueChange={(value) => setPromotionParams({...promotionParams, targetAudience: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              <SelectItem value="Oncologists">Oncologists</SelectItem>
+                              <SelectItem value="Cardiologists">Cardiologists</SelectItem>
+                              <SelectItem value="Neurologists">Neurologists</SelectItem>
+                              <SelectItem value="General Practitioners">General Practitioners</SelectItem>
+                              <SelectItem value="Hospital Administrators">Hospital Administrators</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div>
+                          <Label className="text-white text-sm font-medium mb-2 block">Campaign Type</Label>
+                          <Select 
+                            value={promotionParams.campaignType} 
+                            onValueChange={(value) => setPromotionParams({...promotionParams, campaignType: value})}
+                          >
+                            <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                              <SelectItem value="digital">Digital Engagement</SelectItem>
+                              <SelectItem value="events">Medical Events</SelectItem>
+                              <SelectItem value="medical">Medical Education</SelectItem>
+                              <SelectItem value="standard">Standard Marketing</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      
+                      <Button 
+                        onClick={handlePromotionStrategy}
+                        disabled={promotionMutation.isPending}
+                        className="w-full bg-[#FFEB69] hover:bg-[#FFEB69]/90 text-black"
+                      >
+                        {promotionMutation.isPending ? (
+                          <>
+                            <LoadingSpinner className="mr-2" size="sm" />
+                            Generating Strategy...
+                          </>
+                        ) : (
+                          <>
+                            <Brain className="mr-2" size={16} />
+                            Generate Promotion Strategy
+                          </>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                  
+                  {/* Promotion Strategy Results */}
+                  {promotionStrategy && (
+                    <Card className="bg-white/5 border-[#C8C8C8]/20">
+                      <CardHeader>
+                        <CardTitle className="text-white flex items-center">
+                          <Target className="mr-2 text-[#FFEB69]" size={20} />
+                          Recommended Campaign Strategy
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-6">
+                          {/* Campaign Recommendations */}
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {promotionStrategy.recommendedCampaigns.map((campaign: any, index: number) => (
+                              <div key={index} className="bg-white/5 p-4 rounded-lg">
+                                <div className="flex items-center justify-between mb-3">
+                                  <h4 className="text-white font-medium">{campaign.name}</h4>
+                                  <span className="text-[#9FE870] text-sm font-bold">
+                                    {campaign.expectedROI.toFixed(1)}x ROI
+                                  </span>
+                                </div>
+                                
+                                <div className="space-y-2 text-sm">
+                                  <div className="flex justify-between">
+                                    <span className="text-[#C8C8C8]">Budget:</span>
+                                    <span className="text-white">${campaign.budget.toLocaleString()}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span className="text-[#C8C8C8]">Timeline:</span>
+                                    <span className="text-white">{campaign.timeline}</span>
+                                  </div>
+                                  <div className="flex justify-between">
+                                    <span className="text-[#C8C8C8]">Type:</span>
+                                    <span className="text-[#FFEB69] capitalize">{campaign.type}</span>
+                                  </div>
+                                </div>
+                                
+                                <div className="mt-3">
+                                  <h5 className="text-white text-sm font-medium mb-2">Channels</h5>
+                                  <div className="flex flex-wrap gap-1">
+                                    {campaign.channels.map((channel: string, channelIndex: number) => (
+                                      <span key={channelIndex} className="bg-[#FFEB69]/20 text-[#FFEB69] text-xs px-2 py-1 rounded">
+                                        {channel}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          {/* Tracking Metrics */}
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="bg-white/5 p-4 rounded-lg">
+                              <h4 className="text-white font-medium mb-3">Brand Awareness</h4>
+                              <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Baseline</span>
+                                  <span className="text-[#FF4F59]">
+                                    {promotionStrategy.trackingMetrics.awareness.baseline.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Target</span>
+                                  <span className="text-[#9FE870]">
+                                    {promotionStrategy.trackingMetrics.awareness.target.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="w-full bg-white/10 rounded-full h-2">
+                                  <div 
+                                    className="bg-[#9FE870] h-2 rounded-full" 
+                                    style={{ width: `${(promotionStrategy.trackingMetrics.awareness.target / 100) * 100}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="bg-white/5 p-4 rounded-lg">
+                              <h4 className="text-white font-medium mb-3">Consideration</h4>
+                              <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Baseline</span>
+                                  <span className="text-[#FF4F59]">
+                                    {promotionStrategy.trackingMetrics.consideration.baseline.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Target</span>
+                                  <span className="text-[#9FE870]">
+                                    {promotionStrategy.trackingMetrics.consideration.target.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="w-full bg-white/10 rounded-full h-2">
+                                  <div 
+                                    className="bg-[#FFEB69] h-2 rounded-full" 
+                                    style={{ width: `${(promotionStrategy.trackingMetrics.consideration.target / 100) * 100}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="bg-white/5 p-4 rounded-lg">
+                              <h4 className="text-white font-medium mb-3">Prescription Rate</h4>
+                              <div className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Baseline</span>
+                                  <span className="text-[#FF4F59]">
+                                    {promotionStrategy.trackingMetrics.prescription.baseline.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-[#C8C8C8]">Target</span>
+                                  <span className="text-[#9FE870]">
+                                    {promotionStrategy.trackingMetrics.prescription.target.toFixed(1)}%
+                                  </span>
+                                </div>
+                                <div className="w-full bg-white/10 rounded-full h-2">
+                                  <div 
+                                    className="bg-[#FF4F59] h-2 rounded-full" 
+                                    style={{ width: `${(promotionStrategy.trackingMetrics.prescription.target / 100) * 100}%` }}
+                                  ></div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* AI Suggestions */}
+                          <div className="bg-[#FFEB69]/10 border border-[#FFEB69]/20 p-4 rounded-lg">
+                            <h4 className="text-[#FFEB69] font-medium mb-3 flex items-center">
+                              <Brain className="mr-2" size={16} />
+                              AI-Powered Recommendations
+                            </h4>
+                            <ul className="space-y-2 text-sm">
+                              {promotionStrategy.aiSuggestions.map((suggestion: string, index: number) => (
+                                <li key={index} className="text-[#C8C8C8] flex items-start">
+                                  <span className="text-[#FFEB69] mr-2">•</span>
+                                  {suggestion}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
               </TabsContent>
             </Tabs>
           </div>

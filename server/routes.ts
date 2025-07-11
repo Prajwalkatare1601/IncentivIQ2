@@ -87,13 +87,24 @@ class AIService {
   }
 
   static async runSimulation(inputParameters: any) {
-    const { planType, baseAmount, commissionRate, targetSales, planConfig } = inputParameters;
+    const { 
+      planType, 
+      baseAmount, 
+      commissionRate, 
+      targetSales, 
+      planConfig,
+      // New parameters for advanced features
+      scenarioType,
+      marketShareOptimization,
+      brandPromotion
+    } = inputParameters;
     
     let totalEarnings = parseFloat(baseAmount) || 0;
     let commission = 0;
     
     const salesAmount = parseFloat(targetSales) || 0;
     
+    // Standard commission calculation
     if (planType === 'flat') {
       commission = salesAmount * (parseFloat(commissionRate) || 0);
     } else if (planType === 'progressive') {
@@ -108,9 +119,40 @@ class AIService {
       }
     }
     
-    totalEarnings += commission;
+    // Market Share Optimization impact
+    let marketShareBonus = 0;
+    if (marketShareOptimization) {
+      const marketShareGrowth = marketShareOptimization.targetGrowth || 0;
+      const competitivePosition = marketShareOptimization.competitivePosition || 'maintain';
+      
+      if (competitivePosition === 'aggressive') {
+        marketShareBonus = salesAmount * 0.15 * (marketShareGrowth / 100);
+      } else if (competitivePosition === 'moderate') {
+        marketShareBonus = salesAmount * 0.08 * (marketShareGrowth / 100);
+      }
+    }
     
-    return {
+    // Brand Promotion impact
+    let promotionBonus = 0;
+    if (brandPromotion) {
+      const campaignBudget = brandPromotion.budget || 0;
+      const campaignType = brandPromotion.type || 'standard';
+      
+      // ROI multipliers based on campaign type
+      const roiMultipliers = {
+        'digital': 3.2,
+        'events': 2.8,
+        'medical': 4.1,
+        'standard': 2.5
+      };
+      
+      const expectedROI = roiMultipliers[campaignType as keyof typeof roiMultipliers] || 2.5;
+      promotionBonus = campaignBudget * expectedROI * 0.1; // 10% of ROI as bonus
+    }
+    
+    totalEarnings += commission + marketShareBonus + promotionBonus;
+    
+    const result: any = {
       totalEarnings,
       commission,
       baseAmount: parseFloat(baseAmount) || 0,
@@ -119,9 +161,113 @@ class AIService {
       breakdown: {
         baseSalary: parseFloat(baseAmount) || 0,
         commissionEarned: commission,
+        marketShareBonus,
+        promotionBonus,
         bonusEligible: salesAmount > 800000
       }
     };
+    
+    // Add advanced analytics if requested
+    if (marketShareOptimization || brandPromotion) {
+      result.advancedAnalytics = {
+        marketShareImpact: marketShareBonus,
+        brandPromotionImpact: promotionBonus,
+        combinedAdvancedBonus: marketShareBonus + promotionBonus,
+        totalImprovementPercentage: ((marketShareBonus + promotionBonus) / commission) * 100
+      };
+    }
+    
+    return result;
+  }
+
+  // New method for Market Share Optimization
+  static async analyzeMarketShare(parameters: any) {
+    const { territory, productCategory, targetGrowth, timeframe } = parameters;
+    
+    // Simulate market data analysis
+    const marketData = {
+      currentMarketShare: Math.random() * 20 + 15, // 15-35%
+      competitorAnalysis: [
+        { name: 'Competitor A', marketShare: Math.random() * 15 + 20, trend: 'growing' },
+        { name: 'Competitor B', marketShare: Math.random() * 10 + 15, trend: 'stable' },
+        { name: 'Competitor C', marketShare: Math.random() * 8 + 12, trend: 'declining' }
+      ],
+      growthOpportunities: [
+        { segment: 'Hospital Systems', potential: Math.random() * 2000000 + 1000000, difficulty: 'moderate' },
+        { segment: 'Specialty Clinics', potential: Math.random() * 1500000 + 800000, difficulty: 'low' },
+        { segment: 'Academic Centers', potential: Math.random() * 2500000 + 1200000, difficulty: 'high' }
+      ],
+      predictiveAnalytics: {
+        projectedGrowth: targetGrowth * 0.85, // 85% confidence
+        riskFactors: ['Regulatory changes', 'New competitor entry', 'Economic downturn'],
+        recommendedActions: [
+          'Increase territory coverage in underserved areas',
+          'Develop strategic partnerships with key accounts',
+          'Invest in digital engagement platforms'
+        ]
+      }
+    };
+    
+    return marketData;
+  }
+
+  // New method for Brand Promotion
+  static async generatePromotionStrategy(parameters: any) {
+    const { productCategory, budget, targetAudience, objectives } = parameters;
+    
+    const strategy = {
+      recommendedCampaigns: [
+        {
+          type: 'digital',
+          name: 'Digital Engagement Initiative',
+          budget: budget * 0.4,
+          expectedROI: 3.2,
+          channels: ['Medical Websites', 'Professional Networks', 'E-detailing'],
+          timeline: '3 months',
+          kpis: ['Click-through rate', 'Engagement time', 'Lead generation']
+        },
+        {
+          type: 'events',
+          name: 'Medical Conference Presence',
+          budget: budget * 0.35,
+          expectedROI: 2.8,
+          channels: ['Conferences', 'Symposiums', 'Advisory Boards'],
+          timeline: '6 months',
+          kpis: ['Event attendance', 'Lead quality', 'Brand awareness']
+        },
+        {
+          type: 'medical',
+          name: 'Medical Education Program',
+          budget: budget * 0.25,
+          expectedROI: 4.1,
+          channels: ['CME Programs', 'Medical Publications', 'Expert Panels'],
+          timeline: '12 months',
+          kpis: ['Program completion', 'Prescription lift', 'Physician engagement']
+        }
+      ],
+      trackingMetrics: {
+        awareness: {
+          baseline: Math.random() * 30 + 40, // 40-70%
+          target: Math.random() * 20 + 75,   // 75-95%
+        },
+        consideration: {
+          baseline: Math.random() * 25 + 30, // 30-55%
+          target: Math.random() * 20 + 60,   // 60-80%
+        },
+        prescription: {
+          baseline: Math.random() * 15 + 20, // 20-35%
+          target: Math.random() * 15 + 40,   // 40-55%
+        }
+      },
+      aiSuggestions: [
+        'Focus on high-value physician segments with personalized messaging',
+        'Leverage data analytics to optimize campaign timing and frequency',
+        'Implement cross-channel attribution to measure campaign effectiveness',
+        'Use predictive modeling to identify best prospects for engagement'
+      ]
+    };
+    
+    return strategy;
   }
 }
 
@@ -267,6 +413,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error optimizing quota:", error);
       res.status(500).json({ message: "Failed to optimize quota" });
+    }
+  });
+
+  // Market Share Optimization
+  app.post("/api/market-share/analyze", isAuthenticated, async (req: any, res) => {
+    try {
+      const marketAnalysis = await AIService.analyzeMarketShare(req.body);
+      res.json(marketAnalysis);
+    } catch (error) {
+      console.error("Error analyzing market share:", error);
+      res.status(500).json({ message: "Failed to analyze market share" });
+    }
+  });
+
+  // Brand Promotion
+  app.post("/api/brand-promotion/strategy", isAuthenticated, async (req: any, res) => {
+    try {
+      const promotionStrategy = await AIService.generatePromotionStrategy(req.body);
+      res.json(promotionStrategy);
+    } catch (error) {
+      console.error("Error generating promotion strategy:", error);
+      res.status(500).json({ message: "Failed to generate promotion strategy" });
     }
   });
 

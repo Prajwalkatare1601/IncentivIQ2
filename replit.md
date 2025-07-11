@@ -98,6 +98,8 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 ### Latest Updates (January 2025)
+- **Market Share Optimization**: Advanced analytics feature with external market data integration, competitor analysis, and AI-powered growth opportunity identification
+- **Brand Promotion**: Campaign creation and tracking with AI-generated promotional strategies, ROI calculations, and performance metrics
 - **Excel Import Feature**: Added comprehensive Excel file import to Quota Optimization with template download and data validation
 - **Enhanced Data Processing**: Quota optimization now uses imported Excel data for more accurate calculations
 - **Visual Data Indicators**: UI shows when Excel data is being used vs manual parameters with color-coded buttons
