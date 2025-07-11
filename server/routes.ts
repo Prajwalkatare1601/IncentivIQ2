@@ -14,23 +14,142 @@ import { z } from "zod";
 
 // AI and simulation services
 class AIService {
-  static async generatePlanRecommendations(userData: any, industry: string = 'pharma') {
-    // Simulate AI-powered plan generation
-    const recommendations = {
-      suggestedPlanType: 'progressive',
-      recommendedBaseAmount: 80000,
-      suggestedCommissionRate: 0.05,
-      targetAmount: 1000000,
-      reasoning: 'Based on industry benchmarks and performance history',
-      planConfig: {
-        tiers: [
-          { threshold: 0, rate: 0.03 },
-          { threshold: 500000, rate: 0.05 },
-          { threshold: 800000, rate: 0.07 }
-        ]
+  static async generatePlanRecommendations(userData: any, planParams: any) {
+    const {
+      industry,
+      role,
+      experience,
+      territory,
+      productCategory,
+      annualQuota,
+      baseDesired,
+      performanceHistory,
+      teamSize,
+      salesCycle,
+      avgDealSize,
+      marketCompetition,
+      customerType
+    } = planParams;
+
+    // Enhanced AI logic based on comprehensive parameters
+    let baseAmount = parseInt(baseDesired) || 75000;
+    let commissionRate = 0.04;
+    let planType = 'progressive';
+    let quotaTarget = parseInt(annualQuota) || 1000000;
+    let reasoning = '';
+
+    // Adjust based on role and experience
+    if (role === 'senior-rep' || role === 'key-account') {
+      baseAmount *= 1.2;
+      commissionRate *= 1.15;
+    } else if (role === 'territory-manager') {
+      baseAmount *= 1.4;
+      commissionRate *= 1.3;
+    } else if (role === 'sales-manager') {
+      baseAmount *= 1.6;
+      commissionRate *= 1.5;
+      planType = 'tiered';
+    }
+
+    // Experience adjustments
+    if (experience === '0-1') {
+      baseAmount *= 0.85;
+      commissionRate *= 0.9;
+    } else if (experience === '5-10') {
+      baseAmount *= 1.1;
+      commissionRate *= 1.1;
+    } else if (experience === '10+') {
+      baseAmount *= 1.25;
+      commissionRate *= 1.2;
+    }
+
+    // Industry-specific adjustments
+    if (industry === 'pharma') {
+      if (productCategory === 'oncology') {
+        commissionRate *= 1.3; // Higher complexity
+        reasoning += 'Oncology products receive enhanced commission due to complexity and specialized knowledge requirements. ';
+      } else if (productCategory === 'specialty') {
+        commissionRate *= 1.2;
+        reasoning += 'Specialty pharmaceuticals command premium compensation due to target market expertise. ';
       }
+    } else if (industry === 'technology') {
+      commissionRate *= 1.1;
+      quotaTarget *= 1.2;
+    }
+
+    // Territory adjustments
+    if (territory === 'rural') {
+      commissionRate *= 1.15; // Higher difficulty
+      reasoning += 'Rural territory adjustments applied for travel and market penetration challenges. ';
+    } else if (territory === 'urban') {
+      quotaTarget *= 1.1; // Higher expectations
+      reasoning += 'Urban territory with higher volume expectations and competitive landscape. ';
+    }
+
+    // Performance history impact
+    if (performanceHistory === 'exceeds-expectations') {
+      baseAmount *= 1.15;
+      commissionRate *= 1.1;
+      reasoning += 'Performance history indicates consistently exceeding targets, plan optimized for retention. ';
+    } else if (performanceHistory === 'below-expectations') {
+      baseAmount *= 1.05; // Slight increase to motivate
+      commissionRate *= 1.2; // Higher incentive
+      reasoning += 'Performance improvement plan with enhanced incentive structure. ';
+    } else if (performanceHistory === 'new-hire') {
+      baseAmount *= 1.1; // Competitive offer
+      commissionRate *= 0.95; // Slightly lower while ramping
+      reasoning += 'New hire package with competitive base and growth-oriented incentives. ';
+    }
+
+    // Market competition adjustments
+    if (marketCompetition === 'high') {
+      baseAmount *= 1.1;
+      commissionRate *= 1.05;
+      reasoning += 'Competitive market adjustments to ensure talent retention. ';
+    }
+
+    // Generate plan configuration based on type
+    let planConfig = {};
+    if (planType === 'progressive') {
+      planConfig = {
+        tiers: [
+          { threshold: 0, rate: commissionRate * 0.8 },
+          { threshold: quotaTarget * 0.6, rate: commissionRate },
+          { threshold: quotaTarget * 0.85, rate: commissionRate * 1.25 },
+          { threshold: quotaTarget * 1.1, rate: commissionRate * 1.5 }
+        ]
+      };
+    } else if (planType === 'tiered') {
+      planConfig = {
+        tiers: [
+          { threshold: 0, rate: commissionRate * 0.7 },
+          { threshold: quotaTarget * 0.25, rate: commissionRate * 0.9 },
+          { threshold: quotaTarget * 0.5, rate: commissionRate },
+          { threshold: quotaTarget * 0.75, rate: commissionRate * 1.2 },
+          { threshold: quotaTarget, rate: commissionRate * 1.4 }
+        ]
+      };
+    }
+
+    // Add default reasoning if none provided
+    if (!reasoning) {
+      reasoning = 'Plan optimized using AI analysis of role requirements, market conditions, and performance indicators.';
+    }
+
+    return {
+      suggestedPlanType: planType,
+      recommendedBaseAmount: Math.round(baseAmount),
+      suggestedCommissionRate: Math.round(commissionRate * 1000) / 1000,
+      targetAmount: quotaTarget,
+      reasoning,
+      planConfig,
+      recommendations: [
+        `${role} role in ${industry} industry with ${experience} years experience`,
+        `Territory: ${territory} with ${productCategory} product focus`,
+        `Performance level: ${performanceHistory} with ${marketCompetition} market competition`,
+        `Optimized for ${customerType} customer base with ${salesCycle} sales cycle`
+      ]
     };
-    return recommendations;
   }
 
   static async optimizeQuota(userData: any, historicalData: any) {
@@ -364,7 +483,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
-      const recommendations = await AIService.generatePlanRecommendations(user, req.body.industry);
+      const recommendations = await AIService.generatePlanRecommendations(user, req.body);
       res.json(recommendations);
     } catch (error) {
       console.error("Error generating AI plan:", error);
@@ -502,7 +621,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Business rules routes
   app.get("/api/business-rules", isAuthenticated, async (req: any, res) => {
     try {
-      const rules = await storage.getBusinessRules();
+      let rules = await storage.getBusinessRules();
+      
+      // If no rules exist, create default pharmaceutical industry rules
+      if (rules.length === 0) {
+        const defaultRules = [
+          {
+            ruleName: "Quota Eligibility",
+            ruleType: "eligibility" as const,
+            ruleDescription: "Sales representatives must achieve minimum 60% of quota to be eligible for commission payments",
+            conditions: { quota_achievement: { operator: ">=", value: 0.6 } },
+            actions: { commission_eligible: true },
+            priority: 1,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          },
+          {
+            ruleName: "Territory Bonus Cap",
+            ruleType: "calculation" as const,
+            ruleDescription: "Maximum territory expansion bonus is capped at $25,000 per quarter",
+            conditions: { territory_bonus: { operator: ">", value: 25000 } },
+            actions: { territory_bonus: 25000 },
+            priority: 2,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          },
+          {
+            ruleName: "Oncology Product Multiplier",
+            ruleType: "calculation" as const,
+            ruleDescription: "Sales of oncology products receive 1.5x commission multiplier due to complexity",
+            conditions: { product_category: { operator: "==", value: "oncology" } },
+            actions: { commission_multiplier: 1.5 },
+            priority: 3,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          },
+          {
+            ruleName: "New Rep Ramp Protection",
+            ruleType: "calculation" as const,
+            ruleDescription: "New representatives receive 75% quota protection for first 6 months",
+            conditions: { tenure_months: { operator: "<", value: 6 } },
+            actions: { quota_protection: 0.75 },
+            priority: 4,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          },
+          {
+            ruleName: "Annual Performance Threshold",
+            ruleType: "eligibility" as const,
+            ruleDescription: "Annual bonus eligibility requires achieving 80% of annual target",
+            conditions: { annual_achievement: { operator: ">=", value: 0.8 } },
+            actions: { annual_bonus_eligible: true },
+            priority: 5,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          },
+          {
+            ruleName: "Specialty Product Certification",
+            ruleType: "eligibility" as const,
+            ruleDescription: "Specialty product commission requires completion of certification training",
+            conditions: { specialty_certified: { operator: "==", value: true } },
+            actions: { specialty_commission_eligible: true },
+            priority: 6,
+            isActive: true,
+            effectiveDate: new Date(),
+            createdBy: req.user.claims.sub
+          }
+        ];
+        
+        for (const rule of defaultRules) {
+          await storage.createBusinessRule(rule);
+        }
+        
+        rules = await storage.getBusinessRules();
+      }
+      
       res.json(rules);
     } catch (error) {
       console.error("Error fetching business rules:", error);

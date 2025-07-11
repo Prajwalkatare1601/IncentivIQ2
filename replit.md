@@ -98,6 +98,15 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 ### Latest Updates (January 2025)
+- **Enhanced Plan Automation**: Comprehensive AI plan generator with 8+ input parameters including role, experience, territory, product category, performance history, and market competition
+- **Business Rules Database**: Populated with 6 realistic pharmaceutical industry business rules covering eligibility, calculations, and compliance requirements
+- **Advanced AI Logic**: Enhanced AI service with sophisticated parameter-based calculations for base salary, commission rates, and plan structures
+- **Comprehensive Plan Insights**: AI recommendations now include detailed reasoning, plan insights, and parameter-specific adjustments
+- **Role-Based Calculations**: Dynamic compensation adjustments based on sales role hierarchy (rep, senior rep, key account, territory manager, sales manager)
+- **Territory-Specific Adjustments**: Compensation factors for urban, suburban, rural, and mixed territories with appropriate difficulty multipliers
+- **Product Category Expertise**: Enhanced commission rates for oncology (1.3x) and specialty pharmaceuticals (1.2x) reflecting market complexity
+- **Performance History Integration**: AI considers past performance (exceeds, meets, below expectations, new hire) for personalized plan optimization
+- **Market Competition Factors**: Competitive market adjustments to ensure talent retention and market positioning
 - **Market Share Optimization**: Advanced analytics feature with external market data integration, competitor analysis, and AI-powered growth opportunity identification
 - **Brand Promotion**: Campaign creation and tracking with AI-generated promotional strategies, ROI calculations, and performance metrics
 - **Excel Import Feature**: Added comprehensive Excel file import to Quota Optimization with template download and data validation

@@ -30,6 +30,24 @@ export default function PlanAutomation() {
   const [selectedIndustry, setSelectedIndustry] = useState("pharma");
   const [isGenerating, setIsGenerating] = useState(false);
   const [aiRecommendation, setAiRecommendation] = useState<any>(null);
+  
+  // Enhanced input parameters for better AI plan generation
+  const [planParameters, setPlanParameters] = useState({
+    industry: "pharma",
+    role: "sales-rep",
+    experience: "2-5",
+    territory: "urban",
+    productCategory: "oncology",
+    teamSize: "individual",
+    salesCycle: "long",
+    avgDealSize: "250000",
+    annualQuota: "1000000",
+    baseDesired: "85000",
+    incentiveGoal: "25",
+    performanceHistory: "meets-expectations",
+    marketCompetition: "high",
+    customerType: "healthcare-providers"
+  });
 
   // Fetch business rules
   const { data: businessRules, isLoading: rulesLoading } = useQuery({
@@ -39,7 +57,7 @@ export default function PlanAutomation() {
 
   // AI Plan Generation
   const generatePlanMutation = useMutation({
-    mutationFn: async (params: { industry: string }) => {
+    mutationFn: async (params: any) => {
       const response = await apiRequest("POST", "/api/ai/generate-plan", params);
       return await response.json();
     },
@@ -85,7 +103,7 @@ export default function PlanAutomation() {
   const handleGeneratePlan = async () => {
     setIsGenerating(true);
     try {
-      await generatePlanMutation.mutateAsync({ industry: selectedIndustry });
+      await generatePlanMutation.mutateAsync(planParameters);
     } finally {
       setIsGenerating(false);
     }
@@ -164,7 +182,7 @@ export default function PlanAutomation() {
         {/* AI Plan Generator */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
           
-          {/* Generation Panel */}
+          {/* Comprehensive Generation Panel */}
           <Card className="bg-white/5 border-[#C8C8C8]/20">
             <CardHeader>
               <CardTitle className="text-white flex items-center">
@@ -172,20 +190,122 @@ export default function PlanAutomation() {
                 AI Plan Generator
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div>
-                <Label className="text-white text-sm font-medium mb-2 block">Industry Focus</Label>
-                <Select value={selectedIndustry} onValueChange={setSelectedIndustry}>
-                  <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
-                    <SelectItem value="pharma">Pharmaceutical</SelectItem>
-                    <SelectItem value="technology">Technology</SelectItem>
-                    <SelectItem value="finance">Financial Services</SelectItem>
-                    <SelectItem value="healthcare">Healthcare</SelectItem>
-                  </SelectContent>
-                </Select>
+            <CardContent className="space-y-4">
+              {/* Industry & Role */}
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Industry</Label>
+                  <Select value={planParameters.industry} onValueChange={(value) => setPlanParameters({...planParameters, industry: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="pharma">Pharmaceutical</SelectItem>
+                      <SelectItem value="technology">Technology</SelectItem>
+                      <SelectItem value="finance">Financial Services</SelectItem>
+                      <SelectItem value="healthcare">Healthcare</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Role</Label>
+                  <Select value={planParameters.role} onValueChange={(value) => setPlanParameters({...planParameters, role: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="sales-rep">Sales Representative</SelectItem>
+                      <SelectItem value="senior-rep">Senior Sales Rep</SelectItem>
+                      <SelectItem value="key-account">Key Account Manager</SelectItem>
+                      <SelectItem value="territory-manager">Territory Manager</SelectItem>
+                      <SelectItem value="sales-manager">Sales Manager</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Experience Level</Label>
+                  <Select value={planParameters.experience} onValueChange={(value) => setPlanParameters({...planParameters, experience: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="0-1">0-1 Years</SelectItem>
+                      <SelectItem value="2-5">2-5 Years</SelectItem>
+                      <SelectItem value="5-10">5-10 Years</SelectItem>
+                      <SelectItem value="10+">10+ Years</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Product Category</Label>
+                  <Select value={planParameters.productCategory} onValueChange={(value) => setPlanParameters({...planParameters, productCategory: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="oncology">Oncology</SelectItem>
+                      <SelectItem value="cardiology">Cardiology</SelectItem>
+                      <SelectItem value="neurology">Neurology</SelectItem>
+                      <SelectItem value="immunology">Immunology</SelectItem>
+                      <SelectItem value="specialty">Specialty Products</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Territory Type</Label>
+                  <Select value={planParameters.territory} onValueChange={(value) => setPlanParameters({...planParameters, territory: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="urban">Urban</SelectItem>
+                      <SelectItem value="suburban">Suburban</SelectItem>
+                      <SelectItem value="rural">Rural</SelectItem>
+                      <SelectItem value="mixed">Mixed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Annual Quota</Label>
+                  <Input
+                    type="number"
+                    value={planParameters.annualQuota}
+                    onChange={(e) => setPlanParameters({...planParameters, annualQuota: e.target.value})}
+                    className="bg-white/10 border-[#C8C8C8]/20 text-white placeholder:text-[#C8C8C8]/50"
+                    placeholder="1000000"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Desired Base Salary</Label>
+                  <Input
+                    type="number"
+                    value={planParameters.baseDesired}
+                    onChange={(e) => setPlanParameters({...planParameters, baseDesired: e.target.value})}
+                    className="bg-white/10 border-[#C8C8C8]/20 text-white placeholder:text-[#C8C8C8]/50"
+                    placeholder="85000"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Performance History</Label>
+                  <Select value={planParameters.performanceHistory} onValueChange={(value) => setPlanParameters({...planParameters, performanceHistory: value})}>
+                    <SelectTrigger className="bg-white/10 border-[#C8C8C8]/20 text-white">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-[#0E0F0C] border-[#C8C8C8]/20">
+                      <SelectItem value="exceeds-expectations">Exceeds Expectations</SelectItem>
+                      <SelectItem value="meets-expectations">Meets Expectations</SelectItem>
+                      <SelectItem value="below-expectations">Below Expectations</SelectItem>
+                      <SelectItem value="new-hire">New Hire</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               <Button 
@@ -258,6 +378,20 @@ export default function PlanAutomation() {
                       {aiRecommendation.reasoning}
                     </p>
                   </div>
+
+                  {aiRecommendation.recommendations && (
+                    <div className="bg-white/5 p-4 rounded-lg">
+                      <h4 className="text-white font-medium mb-3">Plan Insights</h4>
+                      <div className="space-y-2">
+                        {aiRecommendation.recommendations.map((recommendation: string, index: number) => (
+                          <div key={index} className="flex items-start space-x-2">
+                            <div className="w-2 h-2 bg-[#9FE870] rounded-full mt-2 flex-shrink-0"></div>
+                            <p className="text-[#C8C8C8] text-sm">{recommendation}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {aiRecommendation.planConfig?.tiers && (
                     <div className="bg-white/5 p-4 rounded-lg">
