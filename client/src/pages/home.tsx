@@ -238,7 +238,7 @@ export default function Home() {
             </Link>
 
             {/* Simulation Engine */}
-            <Link href="/sales-journey">
+            <Link href="/simulation-engine">
               <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-all duration-300 cursor-pointer group">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-white flex items-center justify-between">
@@ -246,14 +246,36 @@ export default function Home() {
                       <div className="w-10 h-10 bg-[#FF4F59]/20 rounded-lg flex items-center justify-center mr-3">
                         <PlayCircle className="text-[#FF4F59]" size={20} />
                       </div>
-                      Sales Journey
+                      Simulation Engine
                     </div>
                     <ArrowRight className="text-[#C8C8C8] group-hover:text-[#FF4F59] transition-colors" size={16} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-[#C8C8C8] text-sm leading-relaxed">
-                    Interactive pharma sales journey with real-time incentive simulations and performance modeling.
+                    Real-time "what-if" payout modeling with interactive charts and global territory analysis.
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {/* Sales Journey */}
+            <Link href="/sales-journey">
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#9FE870]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#9FE870]/20 rounded-lg flex items-center justify-center mr-3">
+                        <MapPin className="text-[#9FE870]" size={20} />
+                      </div>
+                      Sales Journey
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#9FE870] transition-colors" size={16} />
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    Interactive pharma sales journey with animated incentive visualizations and milestone tracking.
                   </p>
                 </CardContent>
               </Card>

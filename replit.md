@@ -95,6 +95,16 @@ Preferred communication style: Simple, everyday language.
 - **TailwindCSS**: Utility-first styling
 - **React Hook Form**: Form state management with validation
 
+## Recent Changes
+
+### Latest Updates (January 2025)
+- **Simulation Engine**: Added comprehensive real-time "what-if" modeling with interactive charts
+- **Global Map Visualization**: Implemented world map with territory-based sales and incentive data  
+- **Interactive Charts**: Integrated Nivo charts for performance trends, earnings distribution, and territory comparison
+- **Enhanced Features**: Now includes 6 advanced features: Plan Automation, Quota Optimization, Simulation Engine, Sales Journey, Governance, and Role Dashboards
+- **API Fixes**: Resolved API request formatting issues across all features
+- **Database Enhancements**: Fixed numeric field overflow issues for quota precision
+
 ## Deployment Strategy
 
 ### Build Process

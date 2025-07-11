@@ -15,6 +15,7 @@ import PlanAutomation from "@/pages/plan-automation";
 import SalesJourney from "@/pages/sales-journey";
 import QuotaOptimization from "@/pages/quota-optimization";
 import Governance from "@/pages/governance";
+import SimulationEngine from "@/pages/simulation-engine";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -34,6 +35,7 @@ function Router() {
           <Route path="/sales-journey" component={SalesJourney} />
           <Route path="/quota-optimization" component={QuotaOptimization} />
           <Route path="/governance" component={Governance} />
+          <Route path="/simulation-engine" component={SimulationEngine} />
         </>
       )}
       <Route component={NotFound} />
