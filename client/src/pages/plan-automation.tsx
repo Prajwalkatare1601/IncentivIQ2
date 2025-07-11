@@ -40,10 +40,8 @@ export default function PlanAutomation() {
   // AI Plan Generation
   const generatePlanMutation = useMutation({
     mutationFn: async (params: { industry: string }) => {
-      return await apiRequest(`/api/ai/generate-plan`, {
-        method: "POST",
-        body: JSON.stringify(params),
-      });
+      const response = await apiRequest("POST", "/api/ai/generate-plan", params);
+      return await response.json();
     },
     onSuccess: (data) => {
       setAiRecommendation(data);
@@ -64,10 +62,8 @@ export default function PlanAutomation() {
   // Create compensation plan from AI recommendation
   const createPlanMutation = useMutation({
     mutationFn: async (planData: any) => {
-      return await apiRequest(`/api/compensation-plans`, {
-        method: "POST",
-        body: JSON.stringify(planData),
-      });
+      const response = await apiRequest("POST", "/api/compensation-plans", planData);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/compensation-plans"] });

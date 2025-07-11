@@ -77,10 +77,8 @@ export default function SalesJourney() {
   // Initialize pharma journey
   const initJourneyMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest(`/api/sales-journey/init-pharma`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      });
+      const response = await apiRequest("POST", "/api/sales-journey/init-pharma", {});
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sales-journey"] });
@@ -94,10 +92,8 @@ export default function SalesJourney() {
   // Run simulation
   const simulationMutation = useMutation({
     mutationFn: async (params: SimulationParams) => {
-      return await apiRequest(`/api/simulations/what-if`, {
-        method: "POST",
-        body: JSON.stringify(params),
-      });
+      const response = await apiRequest("POST", "/api/simulations/what-if", params);
+      return await response.json();
     },
     onSuccess: (data) => {
       setSimulationResults(data);

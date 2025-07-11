@@ -74,10 +74,8 @@ export default function QuotaOptimization() {
   // Quota optimization
   const optimizeMutation = useMutation({
     mutationFn: async (params: any) => {
-      return await apiRequest(`/api/quotas/optimize`, {
-        method: "POST",
-        body: JSON.stringify({ historicalData: params }),
-      });
+      const response = await apiRequest("POST", "/api/quotas/optimize", { historicalData: params });
+      return await response.json();
     },
     onSuccess: (data) => {
       setOptimizationResults(data);
@@ -98,10 +96,8 @@ export default function QuotaOptimization() {
   // Create optimized quota
   const createQuotaMutation = useMutation({
     mutationFn: async (quotaData: any) => {
-      return await apiRequest(`/api/quotas`, {
-        method: "POST",
-        body: JSON.stringify(quotaData),
-      });
+      const response = await apiRequest("POST", "/api/quotas", quotaData);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/quotas"] });
