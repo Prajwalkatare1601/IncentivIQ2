@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import * as XLSX from 'xlsx';
 import { 
   Target, 
   TrendingUp, 
@@ -22,7 +23,10 @@ import {
   Users,
   MapPin,
   Zap,
-  Award
+  Award,
+  Upload,
+  FileSpreadsheet,
+  Download
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -64,12 +68,124 @@ export default function QuotaOptimization() {
   
   const [optimizationResults, setOptimizationResults] = useState<any>(null);
   const [isOptimizing, setIsOptimizing] = useState(false);
+  const [importedData, setImportedData] = useState<any[]>([]);
+  const [isProcessingFile, setIsProcessingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch existing quotas
   const { data: quotas, isLoading: quotasLoading } = useQuery({
     queryKey: ["/api/quotas"],
     enabled: isAuthenticated,
   });
+
+  // Excel file processing
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+      toast({
+        title: "Invalid File Type",
+        description: "Please upload an Excel file (.xlsx or .xls)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsProcessingFile(true);
+    
+    try {
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data);
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet);
+      
+      // Validate required columns
+      const requiredColumns = ['territory', 'historicalPerformance', 'marketGrowth'];
+      const firstRow = jsonData[0] as any;
+      const missingColumns = requiredColumns.filter(col => !(col in firstRow));
+      
+      if (missingColumns.length > 0) {
+        toast({
+          title: "Missing Required Columns",
+          description: `Please ensure your Excel file has these columns: ${missingColumns.join(', ')}`,
+          variant: "destructive",
+        });
+        setIsProcessingFile(false);
+        return;
+      }
+      
+      setImportedData(jsonData);
+      toast({
+        title: "File Imported Successfully",
+        description: `Imported ${jsonData.length} records from Excel file`,
+      });
+      
+      // Auto-populate optimization parameters from first row
+      if (jsonData.length > 0) {
+        const firstRecord = jsonData[0] as any;
+        setOptimizationParams(prev => ({
+          ...prev,
+          territory: firstRecord.territory || prev.territory,
+          historicalPerformance: Number(firstRecord.historicalPerformance) || prev.historicalPerformance,
+          marketGrowth: Number(firstRecord.marketGrowth) || prev.marketGrowth,
+          productCategory: firstRecord.productCategory || prev.productCategory,
+          competitiveFactor: Number(firstRecord.competitiveFactor) || prev.competitiveFactor
+        }));
+      }
+      
+    } catch (error) {
+      toast({
+        title: "File Processing Error",
+        description: "Failed to process the Excel file. Please check the format and try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessingFile(false);
+    }
+  };
+
+  const downloadTemplate = () => {
+    const templateData = [
+      {
+        territory: "northeast",
+        historicalPerformance: 750000,
+        marketGrowth: 0.08,
+        productCategory: "oncology",
+        competitiveFactor: 0.15,
+        period: "quarterly"
+      },
+      {
+        territory: "southeast", 
+        historicalPerformance: 650000,
+        marketGrowth: 0.06,
+        productCategory: "specialty",
+        competitiveFactor: 0.12,
+        period: "quarterly"
+      }
+    ];
+    
+    const worksheet = XLSX.utils.json_to_sheet(templateData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Quota Data");
+    XLSX.writeFile(workbook, "quota_optimization_template.xlsx");
+    
+    toast({
+      title: "Template Downloaded",
+      description: "Excel template has been downloaded to help you format your data",
+    });
+  };
+
+  const clearImportedData = () => {
+    setImportedData([]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+    toast({
+      title: "Data Cleared",
+      description: "Imported data has been cleared",
+    });
+  };
 
   // Quota optimization
   const optimizeMutation = useMutation({
@@ -119,7 +235,14 @@ export default function QuotaOptimization() {
   const handleOptimize = async () => {
     setIsOptimizing(true);
     try {
-      await optimizeMutation.mutateAsync(optimizationParams);
+      // Use imported data if available, otherwise use manual parameters
+      const dataToOptimize = importedData.length > 0 ? {
+        ...optimizationParams,
+        importedRecords: importedData,
+        useImportedData: true
+      } : optimizationParams;
+      
+      await optimizeMutation.mutateAsync(dataToOptimize);
     } finally {
       setIsOptimizing(false);
     }
@@ -207,6 +330,135 @@ export default function QuotaOptimization() {
             Create balanced quotas that align with market opportunities while ensuring fairness across territories and product categories.
           </p>
         </div>
+
+        {/* Excel Import Section */}
+        <Card className="bg-white/5 border-[#C8C8C8]/20 mb-8">
+          <CardHeader>
+            <CardTitle className="text-white flex items-center">
+              <FileSpreadsheet className="mr-2 text-[#9FE870]" size={20} />
+              Excel Data Import
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              {/* File Upload */}
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Upload Excel File</Label>
+                  <div className="relative">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                    <Button
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isProcessingFile}
+                      className="w-full bg-white/10 hover:bg-white/20 border border-[#C8C8C8]/20 text-white"
+                    >
+                      {isProcessingFile ? (
+                        <LoadingSpinner size="sm" className="mr-2" />
+                      ) : (
+                        <Upload className="mr-2" size={16} />
+                      )}
+                      {isProcessingFile ? "Processing..." : "Choose Excel File"}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-[#C8C8C8] mt-1">
+                    Supports .xlsx and .xls files
+                  </p>
+                </div>
+                
+                <Button
+                  onClick={downloadTemplate}
+                  variant="outline"
+                  size="sm"
+                  className="w-full border-[#C8C8C8]/20 text-[#C8C8C8] hover:text-white"
+                >
+                  <Download className="mr-2" size={14} />
+                  Download Template
+                </Button>
+              </div>
+
+              {/* Import Status */}
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Import Status</Label>
+                  <div className="bg-white/5 p-4 rounded-lg border border-[#C8C8C8]/20">
+                    {importedData.length > 0 ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center">
+                          <CheckCircle className="text-[#9FE870] mr-2" size={16} />
+                          <span className="text-[#9FE870] text-sm font-medium">
+                            {importedData.length} records imported
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#C8C8C8]">
+                          Data successfully loaded and validated
+                        </p>
+                        <Button
+                          onClick={clearImportedData}
+                          variant="outline"
+                          size="sm"
+                          className="mt-2 border-[#FF4F59]/20 text-[#FF4F59] hover:bg-[#FF4F59]/10"
+                        >
+                          Clear Data
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        <div className="flex items-center">
+                          <AlertTriangle className="text-[#C8C8C8] mr-2" size={16} />
+                          <span className="text-[#C8C8C8] text-sm">
+                            No data imported
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#C8C8C8]">
+                          Upload an Excel file to import historical data
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Data Preview */}
+              <div className="space-y-4">
+                <div>
+                  <Label className="text-white text-sm font-medium mb-2 block">Data Preview</Label>
+                  <div className="bg-white/5 p-4 rounded-lg border border-[#C8C8C8]/20 max-h-40 overflow-y-auto">
+                    {importedData.length > 0 ? (
+                      <div className="space-y-2">
+                        <div className="text-xs text-[#C8C8C8] font-medium border-b border-[#C8C8C8]/20 pb-1">
+                          Sample Records:
+                        </div>
+                        {importedData.slice(0, 3).map((record: any, index) => (
+                          <div key={index} className="text-xs text-[#C8C8C8] bg-white/5 p-2 rounded">
+                            <div>Territory: {record.territory}</div>
+                            <div>Performance: ${Number(record.historicalPerformance).toLocaleString()}</div>
+                            <div>Growth: {(Number(record.marketGrowth) * 100).toFixed(1)}%</div>
+                          </div>
+                        ))}
+                        {importedData.length > 3 && (
+                          <div className="text-xs text-[#C8C8C8] text-center">
+                            ...and {importedData.length - 3} more records
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="text-xs text-[#C8C8C8] text-center">
+                        Upload data to see preview
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Optimization Interface */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
@@ -317,7 +569,10 @@ export default function QuotaOptimization() {
               <Button 
                 onClick={handleOptimize}
                 disabled={isOptimizing || optimizeMutation.isPending}
-                className="w-full bg-gradient-to-r from-[#FFEB69] to-[#FFEB69]/90 hover:from-[#FFEB69]/90 hover:to-[#FFEB69] text-black"
+                className={`w-full ${importedData.length > 0 
+                  ? "bg-gradient-to-r from-[#9FE870] to-[#9FE870]/90 hover:from-[#9FE870]/90 hover:to-[#9FE870]"
+                  : "bg-gradient-to-r from-[#FFEB69] to-[#FFEB69]/90 hover:from-[#FFEB69]/90 hover:to-[#FFEB69]"
+                } text-black`}
               >
                 {isOptimizing ? (
                   <div className="flex items-center">
@@ -326,11 +581,34 @@ export default function QuotaOptimization() {
                   </div>
                 ) : (
                   <div className="flex items-center">
-                    <Zap className="mr-2" size={16} />
-                    Optimize Quota
+                    {importedData.length > 0 ? (
+                      <>
+                        <FileSpreadsheet className="mr-2" size={16} />
+                        Optimize with Excel Data ({importedData.length} records)
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="mr-2" size={16} />
+                        Optimize Quota
+                      </>
+                    )}
                   </div>
                 )}
               </Button>
+              
+              {importedData.length > 0 && (
+                <div className="mt-2 p-3 bg-[#9FE870]/10 border border-[#9FE870]/20 rounded-lg">
+                  <div className="flex items-center">
+                    <CheckCircle className="text-[#9FE870] mr-2" size={14} />
+                    <span className="text-[#9FE870] text-sm font-medium">
+                      Using imported Excel data for optimization
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#C8C8C8] mt-1">
+                    Manual parameters will be used as fallbacks when needed
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -372,6 +650,34 @@ export default function QuotaOptimization() {
                       </p>
                     </div>
                   </div>
+
+                  {/* Data Source Info */}
+                  {optimizationResults.dataSource === 'excel_import' && (
+                    <div className="bg-[#9FE870]/10 border border-[#9FE870]/20 p-4 rounded-lg">
+                      <div className="flex items-center mb-2">
+                        <FileSpreadsheet className="text-[#9FE870] mr-2" size={16} />
+                        <span className="text-[#9FE870] font-medium">Excel Data Analysis</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                          <span className="text-[#C8C8C8]">Records Processed:</span>
+                          <span className="text-white ml-2">{optimizationResults.recordsProcessed}</span>
+                        </div>
+                        <div>
+                          <span className="text-[#C8C8C8]">Avg Performance:</span>
+                          <span className="text-white ml-2">${Math.round(optimizationResults.avgPerformance).toLocaleString()}</span>
+                        </div>
+                        <div>
+                          <span className="text-[#C8C8C8]">Avg Growth Rate:</span>
+                          <span className="text-white ml-2">{(optimizationResults.avgGrowth * 100).toFixed(1)}%</span>
+                        </div>
+                        <div>
+                          <span className="text-[#C8C8C8]">Data Source:</span>
+                          <span className="text-[#9FE870] ml-2">Excel Import</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Fairness Breakdown */}
                   <div className="bg-white/5 p-4 rounded-lg">

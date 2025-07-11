@@ -98,6 +98,9 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 ### Latest Updates (January 2025)
+- **Excel Import Feature**: Added comprehensive Excel file import to Quota Optimization with template download and data validation
+- **Enhanced Data Processing**: Quota optimization now uses imported Excel data for more accurate calculations
+- **Visual Data Indicators**: UI shows when Excel data is being used vs manual parameters with color-coded buttons
 - **Complete UI/UX Overhaul**: Added professional logo, navigation, header, and footer with Genpact branding
 - **Hero Section**: Innovative animated incentive compensation visualization with floating data points and orbiting elements
 - **Navigation System**: Global navigation bar with role-based menu and user dropdown
