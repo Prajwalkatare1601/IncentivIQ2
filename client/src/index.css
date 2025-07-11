@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(14, 9%, 5%);
+  --foreground: hsl(0, 0%, 100%);
+  --muted: hsl(14, 9%, 15%);
+  --muted-foreground: hsl(200, 5%, 78%);
+  --popover: hsl(14, 9%, 5%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(14, 9%, 5%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --border: hsl(200, 5%, 78%);
+  --input: hsl(14, 9%, 15%);
+  --primary: hsl(358, 100%, 65%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(14, 9%, 15%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(14, 9%, 15%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(358, 100%, 63%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --ring: hsl(358, 100%, 65%);
+  --radius: 0.5rem;
+  
+  /* Custom IncentivIQ colors */
+  --brand-accent: hsl(358, 100%, 65%);
+  --bg-primary: hsl(14, 9%, 5%);
+  --content-primary: hsl(0, 0%, 100%);
+  --content-secondary: hsl(200, 5%, 78%);
+  --state-success: hsl(79, 76%, 72%);
+  --state-warning: hsl(54, 100%, 71%);
+  --state-error: hsl(358, 100%, 63%);
+}
+
+.dark {
+  --background: hsl(14, 9%, 5%);
+  --foreground: hsl(0, 0%, 100%);
+  --muted: hsl(14, 9%, 15%);
+  --muted-foreground: hsl(200, 5%, 78%);
+  --popover: hsl(14, 9%, 5%);
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(14, 9%, 5%);
+  --card-foreground: hsl(0, 0%, 100%);
+  --border: hsl(14, 9%, 15%);
+  --input: hsl(14, 9%, 15%);
+  --primary: hsl(358, 100%, 65%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(14, 9%, 15%);
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(14, 9%, 15%);
+  --accent-foreground: hsl(0, 0%, 100%);
+  --destructive: hsl(358, 100%, 63%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --ring: hsl(358, 100%, 65%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-[#0E0F0C] text-[#FFFFFF];
+  }
+}
+
+@layer utilities {
+  .brand-accent {
+    color: #FF4F59;
+  }
+  
+  .bg-brand-accent {
+    background-color: #FF4F59;
+  }
+  
+  .border-brand-accent {
+    border-color: #FF4F59;
+  }
+  
+  .text-content-primary {
+    color: #FFFFFF;
+  }
+  
+  .text-content-secondary {
+    color: #C8C8C8;
+  }
+  
+  .text-state-success {
+    color: #9FE870;
+  }
+  
+  .text-state-warning {
+    color: #FFEB69;
+  }
+  
+  .text-state-error {
+    color: #FF424D;
+  }
+  
+  .bg-state-success {
+    background-color: #9FE870;
+  }
+  
+  .bg-state-warning {
+    background-color: #FFEB69;
+  }
+  
+  .bg-state-error {
+    background-color: #FF424D;
+  }
+}
+
+/* Galaxy background and animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px rgba(255, 79, 89, 0.3); }
+  to { box-shadow: 0 0 30px rgba(255, 79, 89, 0.6); }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
+.glassmorphism {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}

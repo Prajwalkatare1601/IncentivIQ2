@@ -1,0 +1,121 @@
+# IncentivIQ - Sales Compensation Management Platform
+
+## Overview
+
+IncentivIQ is a comprehensive sales compensation management platform built with a modern full-stack architecture. The application provides role-based dashboards for sales representatives, managers, directors, and administrators to track, manage, and analyze compensation plans and performance metrics.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side routing
+- **State Management**: TanStack Query (React Query) for server state management
+- **UI Framework**: shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom dark theme and IncentivIQ branding
+- **Build Tool**: Vite for fast development and optimized production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **Language**: TypeScript with ES modules
+- **Database**: PostgreSQL with Drizzle ORM
+- **Database Provider**: Neon serverless PostgreSQL
+- **Session Management**: Express sessions with PostgreSQL store
+- **Authentication**: Replit Auth with OpenID Connect
+
+### Key Components
+
+#### Authentication System
+- **Provider**: Replit Auth integration with OpenID Connect
+- **Session Storage**: PostgreSQL-based session store using connect-pg-simple
+- **Authorization**: Role-based access control (sales-rep, manager, director, admin)
+- **Session Security**: HTTP-only cookies with secure flags for production
+
+#### Database Layer
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Management**: Centralized schema definitions in shared directory
+- **Migrations**: Drizzle-kit for database migrations
+- **Connection**: Neon serverless with WebSocket support for real-time capabilities
+
+#### UI Component System
+- **Base**: Radix UI primitives for accessibility and functionality
+- **Styling**: Class Variance Authority (CVA) for consistent component variants
+- **Theme**: Custom dark theme with IncentivIQ brand colors
+- **Responsive**: Mobile-first design with Tailwind breakpoints
+
+#### Role-Based Dashboard System
+- **Sales Rep**: Personal compensation tracking, targets, and performance metrics
+- **Manager**: Team oversight, compensation plan management, and reporting
+- **Director**: Multi-team analytics, strategic planning, and performance analysis
+- **Admin**: System administration, user management, and global settings
+
+## Data Flow
+
+### Authentication Flow
+1. User selects role on landing page
+2. Redirects to Replit Auth (/api/login)
+3. OpenID Connect authentication with Replit
+4. Session creation and user profile storage
+5. Role-based dashboard redirect
+
+### Data Management Flow
+1. Client requests data through TanStack Query
+2. Express API routes handle business logic
+3. Drizzle ORM manages database operations
+4. PostgreSQL stores persistent data
+5. Response caching and state management on client
+
+### Compensation Plan Workflow
+1. Create/update compensation plans through API
+2. Validation using Zod schemas
+3. Database persistence with audit trails
+4. Real-time updates via query invalidation
+5. Role-based data filtering and access control
+
+## External Dependencies
+
+### Database Services
+- **Neon**: Serverless PostgreSQL hosting
+- **Connection**: WebSocket-enabled for real-time features
+
+### Authentication Services
+- **Replit Auth**: OpenID Connect provider
+- **Session Management**: PostgreSQL-backed session store
+
+### Development Tools
+- **Replit Integration**: Development environment optimizations
+- **Vite Plugins**: Runtime error overlay and development cartographer
+
+### UI Libraries
+- **Radix UI**: Accessible component primitives
+- **Lucide React**: Icon system
+- **TailwindCSS**: Utility-first styling
+- **React Hook Form**: Form state management with validation
+
+## Deployment Strategy
+
+### Build Process
+1. **Frontend**: Vite builds optimized React bundle to dist/public
+2. **Backend**: esbuild compiles TypeScript server to dist/index.js
+3. **Assets**: Static assets served from build output directory
+
+### Environment Configuration
+- **Development**: Hot reload with Vite dev server middleware
+- **Production**: Express serves static files and API routes
+- **Database**: Environment-based connection strings
+- **Sessions**: Secure cookie configuration per environment
+
+### Database Management
+- **Schema**: Centralized in shared/schema.ts
+- **Migrations**: Drizzle-kit manages schema changes
+- **Deployment**: Push-based deployments for schema updates
+
+### Security Considerations
+- **Authentication**: Secure OpenID Connect with Replit
+- **Authorization**: Role-based access control at API level
+- **Sessions**: HTTP-only, secure cookies with proper expiration
+- **Database**: Prepared statements via Drizzle ORM prevent SQL injection
+- **CORS**: Configured for Replit hosting environment
