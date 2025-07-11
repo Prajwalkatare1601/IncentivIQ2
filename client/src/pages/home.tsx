@@ -65,53 +65,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#0E0F0C]">
-      {/* Header */}
-      <header className="border-b border-[#C8C8C8]/20 bg-[#0E0F0C]/90 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center">
-              <div className="w-8 h-8 bg-gradient-to-br from-[#FF4F59] to-[#FF4F59]/80 rounded-lg flex items-center justify-center mr-3">
-                <span className="text-white font-bold text-sm">IQ</span>
-              </div>
-              <h1 className="text-xl font-bold text-white">IncentivIQ</h1>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              {user && (
-                <div className="flex items-center space-x-3">
-                  <div className="flex items-center space-x-2">
-                    <IconComponent size={16} style={{ color: roleInfo?.color }} />
-                    <span className="text-[#C8C8C8] text-sm">{roleInfo?.label}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-white text-sm font-medium">
-                      {user.firstName || user.email}
-                    </p>
-                    <p className="text-[#C8C8C8] text-xs">{user.email}</p>
-                  </div>
-                  {user.profileImageUrl && (
-                    <img 
-                      src={user.profileImageUrl} 
-                      alt="Profile" 
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
-                  )}
-                </div>
-              )}
-              
-              <Button
-                onClick={() => window.location.href = '/api/logout'}
-                variant="outline"
-                size="sm"
-                className="border-[#C8C8C8]/20 text-[#C8C8C8] hover:text-white hover:border-[#FF4F59]"
-              >
-                <LogOut size={16} className="mr-2" />
-                Logout
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
