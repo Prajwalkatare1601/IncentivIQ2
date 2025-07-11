@@ -11,6 +11,10 @@ import SalesRepDashboard from "@/pages/dashboard/sales-rep";
 import ManagerDashboard from "@/pages/dashboard/manager";
 import DirectorDashboard from "@/pages/dashboard/director";
 import AdminDashboard from "@/pages/dashboard/admin";
+import PlanAutomation from "@/pages/plan-automation";
+import SalesJourney from "@/pages/sales-journey";
+import QuotaOptimization from "@/pages/quota-optimization";
+import Governance from "@/pages/governance";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -26,6 +30,10 @@ function Router() {
           <Route path="/dashboard/manager" component={ManagerDashboard} />
           <Route path="/dashboard/director" component={DirectorDashboard} />
           <Route path="/dashboard/admin" component={AdminDashboard} />
+          <Route path="/plan-automation" component={PlanAutomation} />
+          <Route path="/sales-journey" component={SalesJourney} />
+          <Route path="/quota-optimization" component={QuotaOptimization} />
+          <Route path="/governance" component={Governance} />
         </>
       )}
       <Route component={NotFound} />

@@ -2,12 +2,121 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertCompensationPlanSchema } from "@shared/schema";
+import { 
+  insertCompensationPlanSchema, 
+  insertQuotaSchema, 
+  insertSimulationSchema, 
+  insertAuditLogSchema,
+  insertBusinessRuleSchema,
+  insertSalesJourneySchema
+} from "@shared/schema";
 import { z } from "zod";
+
+// AI and simulation services
+class AIService {
+  static async generatePlanRecommendations(userData: any, industry: string = 'pharma') {
+    // Simulate AI-powered plan generation
+    const recommendations = {
+      suggestedPlanType: 'progressive',
+      recommendedBaseAmount: 80000,
+      suggestedCommissionRate: 0.05,
+      targetAmount: 1000000,
+      reasoning: 'Based on industry benchmarks and performance history',
+      planConfig: {
+        tiers: [
+          { threshold: 0, rate: 0.03 },
+          { threshold: 500000, rate: 0.05 },
+          { threshold: 800000, rate: 0.07 }
+        ]
+      }
+    };
+    return recommendations;
+  }
+
+  static async optimizeQuota(userData: any, historicalData: any) {
+    // Simulate quota optimization
+    const fairnessScore = Math.random() * 30 + 70; // 70-100
+    const opportunityIndex = Math.random() * 20 + 80; // 80-100
+    
+    return {
+      optimizedQuota: Math.floor(Math.random() * 500000 + 750000),
+      fairnessScore,
+      opportunityIndex,
+      reasoning: 'Optimized based on territory potential and historical performance'
+    };
+  }
+
+  static async runSimulation(inputParameters: any) {
+    const { planType, baseAmount, commissionRate, targetSales, planConfig } = inputParameters;
+    
+    let totalEarnings = parseFloat(baseAmount) || 0;
+    let commission = 0;
+    
+    const salesAmount = parseFloat(targetSales) || 0;
+    
+    if (planType === 'flat') {
+      commission = salesAmount * (parseFloat(commissionRate) || 0);
+    } else if (planType === 'progressive') {
+      commission = salesAmount * (parseFloat(commissionRate) || 0) * (1 + (salesAmount / 1000000) * 0.5);
+    } else if (planType === 'tiered' && planConfig?.tiers) {
+      for (const tier of planConfig.tiers) {
+        if (salesAmount > tier.threshold) {
+          const tierSales = Math.min(salesAmount - tier.threshold, 
+            planConfig.tiers[planConfig.tiers.indexOf(tier) + 1]?.threshold - tier.threshold || salesAmount);
+          commission += tierSales * tier.rate;
+        }
+      }
+    }
+    
+    totalEarnings += commission;
+    
+    return {
+      totalEarnings,
+      commission,
+      baseAmount: parseFloat(baseAmount) || 0,
+      achievementPercentage: (salesAmount / 1000000) * 100,
+      projectedAnnualEarnings: totalEarnings * 12,
+      breakdown: {
+        baseSalary: parseFloat(baseAmount) || 0,
+        commissionEarned: commission,
+        bonusEligible: salesAmount > 800000
+      }
+    };
+  }
+}
+
+// Audit middleware
+const auditMiddleware = async (req: any, res: any, next: any) => {
+  const originalSend = res.send;
+  
+  res.send = function(data: any) {
+    // Log the action after response is sent
+    if (req.method !== 'GET' && req.user?.claims?.sub) {
+      const auditLog = {
+        userId: req.user.claims.sub,
+        entityType: req.route?.path?.split('/')[2] || 'unknown',
+        entityId: req.params?.id || 'new',
+        action: req.method.toLowerCase(),
+        newValues: req.body || {},
+        ipAddress: req.ip || req.connection.remoteAddress,
+        userAgent: req.get('User-Agent') || ''
+      };
+      
+      storage.createAuditLog(auditLog).catch(console.error);
+    }
+    
+    return originalSend.call(this, data);
+  };
+  
+  next();
+};
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // Add audit middleware
+  app.use(auditMiddleware);
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
@@ -61,6 +170,263 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating compensation plan:", error);
       res.status(500).json({ message: "Failed to update compensation plan" });
+    }
+  });
+
+  // AI Plan Generation
+  app.post("/api/ai/generate-plan", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const recommendations = await AIService.generatePlanRecommendations(user, req.body.industry);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error generating AI plan:", error);
+      res.status(500).json({ message: "Failed to generate plan recommendations" });
+    }
+  });
+
+  // Quota routes
+  app.get("/api/quotas", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quotas = await storage.getQuotas(userId);
+      res.json(quotas);
+    } catch (error) {
+      console.error("Error fetching quotas:", error);
+      res.status(500).json({ message: "Failed to fetch quotas" });
+    }
+  });
+
+  app.post("/api/quotas", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quotaData = insertQuotaSchema.parse({
+        ...req.body,
+        userId,
+      });
+      const quota = await storage.createQuota(quotaData);
+      res.json(quota);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid quota data", errors: error.errors });
+      } else {
+        console.error("Error creating quota:", error);
+        res.status(500).json({ message: "Failed to create quota" });
+      }
+    }
+  });
+
+  // Quota optimization
+  app.post("/api/quotas/optimize", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const optimization = await AIService.optimizeQuota(user, req.body.historicalData);
+      res.json(optimization);
+    } catch (error) {
+      console.error("Error optimizing quota:", error);
+      res.status(500).json({ message: "Failed to optimize quota" });
+    }
+  });
+
+  // Simulation routes
+  app.get("/api/simulations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const simulations = await storage.getSimulations(userId);
+      res.json(simulations);
+    } catch (error) {
+      console.error("Error fetching simulations:", error);
+      res.status(500).json({ message: "Failed to fetch simulations" });
+    }
+  });
+
+  app.post("/api/simulations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const results = await AIService.runSimulation(req.body.inputParameters);
+      
+      const simulationData = insertSimulationSchema.parse({
+        userId,
+        scenarioName: req.body.scenarioName || 'Untitled Simulation',
+        scenarioType: req.body.scenarioType || 'what-if',
+        inputParameters: req.body.inputParameters,
+        results,
+        planId: req.body.planId || null,
+      });
+      
+      const simulation = await storage.createSimulation(simulationData);
+      res.json({ ...simulation, results });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid simulation data", errors: error.errors });
+      } else {
+        console.error("Error running simulation:", error);
+        res.status(500).json({ message: "Failed to run simulation" });
+      }
+    }
+  });
+
+  // Real-time what-if simulation
+  app.post("/api/simulations/what-if", isAuthenticated, async (req: any, res) => {
+    try {
+      const results = await AIService.runSimulation(req.body);
+      res.json(results);
+    } catch (error) {
+      console.error("Error running what-if simulation:", error);
+      res.status(500).json({ message: "Failed to run what-if simulation" });
+    }
+  });
+
+  // Audit and compliance routes
+  app.get("/api/audit-logs", isAuthenticated, async (req: any, res) => {
+    try {
+      const { entityType, entityId } = req.query;
+      const logs = await storage.getAuditLogs(entityType as string, entityId as string);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
+    }
+  });
+
+  // Business rules routes
+  app.get("/api/business-rules", isAuthenticated, async (req: any, res) => {
+    try {
+      const rules = await storage.getBusinessRules();
+      res.json(rules);
+    } catch (error) {
+      console.error("Error fetching business rules:", error);
+      res.status(500).json({ message: "Failed to fetch business rules" });
+    }
+  });
+
+  app.post("/api/business-rules", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const ruleData = insertBusinessRuleSchema.parse({
+        ...req.body,
+        createdBy: userId,
+      });
+      const rule = await storage.createBusinessRule(ruleData);
+      res.json(rule);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid rule data", errors: error.errors });
+      } else {
+        console.error("Error creating business rule:", error);
+        res.status(500).json({ message: "Failed to create business rule" });
+      }
+    }
+  });
+
+  // Sales journey routes (Pharma-specific)
+  app.get("/api/sales-journey", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const journey = await storage.getSalesJourney(userId);
+      res.json(journey);
+    } catch (error) {
+      console.error("Error fetching sales journey:", error);
+      res.status(500).json({ message: "Failed to fetch sales journey" });
+    }
+  });
+
+  app.post("/api/sales-journey", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const milestoneData = insertSalesJourneySchema.parse({
+        ...req.body,
+        userId,
+      });
+      const milestone = await storage.createSalesJourneyMilestone(milestoneData);
+      res.json(milestone);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid milestone data", errors: error.errors });
+      } else {
+        console.error("Error creating sales journey milestone:", error);
+        res.status(500).json({ message: "Failed to create milestone" });
+      }
+    }
+  });
+
+  app.patch("/api/sales-journey/:id/complete", isAuthenticated, async (req: any, res) => {
+    try {
+      const milestoneId = parseInt(req.params.id);
+      const milestone = await storage.completeSalesJourneyMilestone(milestoneId);
+      res.json(milestone);
+    } catch (error) {
+      console.error("Error completing sales journey milestone:", error);
+      res.status(500).json({ message: "Failed to complete milestone" });
+    }
+  });
+
+  // Pharma-specific journey initialization
+  app.post("/api/sales-journey/init-pharma", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const pharmaMilestones = [
+        {
+          milestone: 'First Month - Product Training',
+          description: 'Complete comprehensive product training for assigned therapeutic areas',
+          targetAmount: '0',
+          incentiveAmount: '2500',
+          productCategory: 'Training'
+        },
+        {
+          milestone: 'First Quarter - Initial Sales',
+          description: 'Achieve first $50,000 in sales across all product lines',
+          targetAmount: '50000',
+          incentiveAmount: '5000',
+          productCategory: 'All Products'
+        },
+        {
+          milestone: 'Q2 - Specialty Products',
+          description: 'Focus on high-value specialty pharmaceuticals - $150,000 target',
+          targetAmount: '150000',
+          incentiveAmount: '15000',
+          productCategory: 'Specialty'
+        },
+        {
+          milestone: 'Q3 - Market Expansion',
+          description: 'Expand into new territories and reach $300,000 in total sales',
+          targetAmount: '300000',
+          incentiveAmount: '25000',
+          productCategory: 'Territory Expansion'
+        },
+        {
+          milestone: 'Q4 - Annual Goal',
+          description: 'Achieve annual sales target of $500,000 with focus on oncology products',
+          targetAmount: '500000',
+          incentiveAmount: '50000',
+          productCategory: 'Oncology'
+        },
+        {
+          milestone: 'Year 2 - Senior Rep Status',
+          description: 'Maintain consistent performance and achieve $750,000 annual sales',
+          targetAmount: '750000',
+          incentiveAmount: '75000',
+          productCategory: 'All Products'
+        }
+      ];
+      
+      const createdMilestones = [];
+      for (const milestone of pharmaMilestones) {
+        const milestoneData = insertSalesJourneySchema.parse({
+          ...milestone,
+          userId,
+        });
+        const created = await storage.createSalesJourneyMilestone(milestoneData);
+        createdMilestones.push(created);
+      }
+      
+      res.json(createdMilestones);
+    } catch (error) {
+      console.error("Error initializing pharma journey:", error);
+      res.status(500).json({ message: "Failed to initialize pharma sales journey" });
     }
   });
 

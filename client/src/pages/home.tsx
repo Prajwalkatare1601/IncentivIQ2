@@ -12,23 +12,27 @@ import {
   BarChart3, 
   DollarSign,
   Target,
-  Award
+  Award,
+  Bot,
+  Zap,
+  PlayCircle,
+  Shield,
+  MapPin,
+  ArrowRight
 } from "lucide-react";
 
 export default function Home() {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
 
-  useEffect(() => {
-    if (!isLoading && user) {
-      // Get the role selected during login or default to user's role
-      const selectedRole = sessionStorage.getItem('selectedRole') || user.role;
-      sessionStorage.removeItem('selectedRole'); // Clean up
-      
-      // Redirect to role-specific dashboard
-      setLocation(`/dashboard/${selectedRole}`);
-    }
-  }, [user, isLoading, setLocation]);
+  // Comment out auto-redirect to show main feature dashboard
+  // useEffect(() => {
+  //   if (!isLoading && user) {
+  //     const selectedRole = sessionStorage.getItem('selectedRole') || user.role;
+  //     sessionStorage.removeItem('selectedRole');
+  //     setLocation(`/dashboard/${selectedRole}`);
+  //   }
+  // }, [user, isLoading, setLocation]);
 
   if (isLoading) {
     return (
@@ -181,79 +185,126 @@ export default function Home() {
           </Card>
         </div>
 
-        {/* Role-specific Navigation */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {user?.role === 'sales-rep' && (
-            <Link href="/dashboard/sales-rep">
-              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-colors cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Users className="mr-2 text-[#9FE870]" size={20} />
-                    Sales Dashboard
+        {/* Advanced Features Section */}
+        <div className="mb-8">
+          <h3 className="text-2xl font-bold text-white mb-4">Advanced Features</h3>
+          <p className="text-[#C8C8C8] mb-6">
+            Experience the power of AI-driven compensation management with these cutting-edge features.
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Plan Automation */}
+            <Link href="/plan-automation">
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#9FE870]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#9FE870]/20 rounded-lg flex items-center justify-center mr-3">
+                        <Bot className="text-[#9FE870]" size={20} />
+                      </div>
+                      Plan Automation
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#9FE870] transition-colors" size={16} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-[#C8C8C8] text-sm">
-                    View your sales performance, commissions, and targets.
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    AI-powered plan generation with intelligent recommendations based on industry best practices and your historical data.
                   </p>
                 </CardContent>
               </Card>
             </Link>
-          )}
 
-          {(user?.role === 'manager' || user?.role === 'director' || user?.role === 'admin') && (
-            <Link href="/dashboard/manager">
-              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-colors cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Users className="mr-2 text-[#FFEB69]" size={20} />
-                    Team Management
+            {/* Quota Optimization */}
+            <Link href="/quota-optimization">
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FFEB69]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#FFEB69]/20 rounded-lg flex items-center justify-center mr-3">
+                        <Zap className="text-[#FFEB69]" size={20} />
+                      </div>
+                      Quota Optimization
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#FFEB69] transition-colors" size={16} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-[#C8C8C8] text-sm">
-                    Manage team compensation plans and performance metrics.
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    Advanced algorithms to create fair, achievable quotas that maximize team performance and satisfaction.
                   </p>
                 </CardContent>
               </Card>
             </Link>
-          )}
 
-          {(user?.role === 'director' || user?.role === 'admin') && (
-            <Link href="/dashboard/director">
-              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-colors cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <TrendingUp className="mr-2 text-[#FF4F59]" size={20} />
-                    Strategic Overview
+            {/* Simulation Engine */}
+            <Link href="/sales-journey">
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#FF4F59]/20 rounded-lg flex items-center justify-center mr-3">
+                        <PlayCircle className="text-[#FF4F59]" size={20} />
+                      </div>
+                      Sales Journey
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#FF4F59] transition-colors" size={16} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-[#C8C8C8] text-sm">
-                    High-level analytics and strategic compensation insights.
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    Interactive pharma sales journey with real-time incentive simulations and performance modeling.
                   </p>
                 </CardContent>
               </Card>
             </Link>
-          )}
 
-          {user?.role === 'admin' && (
-            <Link href="/dashboard/admin">
-              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-colors cursor-pointer">
-                <CardHeader>
-                  <CardTitle className="text-white flex items-center">
-                    <Settings className="mr-2 text-[#FF4F59]" size={20} />
-                    System Administration
+            {/* Governance & Compliance */}
+            <Link href="/governance">
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#FF4F59]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#FF4F59]/20 rounded-lg flex items-center justify-center mr-3">
+                        <Shield className="text-[#FF4F59]" size={20} />
+                      </div>
+                      Governance
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#FF4F59] transition-colors" size={16} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-[#C8C8C8] text-sm">
-                    Configure system settings, manage users, and plan structures.
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    Complete audit trails, compliance monitoring, and governance controls for enterprise-grade security.
                   </p>
                 </CardContent>
               </Card>
             </Link>
-          )}
+
+            {/* Quick Access to Role Dashboard */}
+            <Link href={`/dashboard/${user?.role || 'sales-rep'}`}>
+              <Card className="bg-white/5 border-[#C8C8C8]/20 hover:border-[#9FE870]/50 transition-all duration-300 cursor-pointer group">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-white flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="w-10 h-10 bg-[#9FE870]/20 rounded-lg flex items-center justify-center mr-3">
+                        {user?.role === 'admin' ? <Settings className="text-[#9FE870]" size={20} /> :
+                         user?.role === 'director' ? <TrendingUp className="text-[#9FE870]" size={20} /> :
+                         <Users className="text-[#9FE870]" size={20} />}
+                      </div>
+                      My Dashboard
+                    </div>
+                    <ArrowRight className="text-[#C8C8C8] group-hover:text-[#9FE870] transition-colors" size={16} />
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-[#C8C8C8] text-sm leading-relaxed">
+                    Access your personalized {getRoleInfo(user?.role || 'sales-rep').label} dashboard with tailored insights.
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
         </div>
       </main>
     </div>
